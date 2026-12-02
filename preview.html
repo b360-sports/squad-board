@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>B360 · Squad Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0E1014; --card:#1A1E24; --line:#2A2E35; --or:#FF5500; --gold:#E8A33D; --lg:#A9AFB8; --gr:#7E848C; --w:#fff; --turf:#13171c; --mark:#2c323b; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--w); font-family:Inter, Arial, sans-serif; }
+  .wrap { max-width:1280px; margin:0 auto; padding:28px 24px 44px; }
+  header { display:flex; justify-content:space-between; align-items:flex-end; padding-bottom:16px; border-bottom:2px solid var(--or); }
+  header img { height:44px; }
+  .head-r { text-align:right; font-family:'Barlow Condensed',sans-serif; font-weight:700; letter-spacing:2px; color:var(--lg); line-height:1.2; }
+  .bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin:20px 0 16px; }
+  .intro { color:var(--lg); font-size:15px; margin:0; }
+  .filters { display:flex; gap:8px; flex-wrap:wrap; }
+  .f { background:var(--card); border:1px solid var(--line); color:var(--lg); padding:8px 14px; border-radius:8px; cursor:pointer; font-family:'Barlow Condensed',sans-serif; font-size:17px; font-weight:700; letter-spacing:1px; }
+  .f .n { color:var(--gr); margin-left:6px; }
+  .f.on { border-color:var(--or); color:var(--w); } .f.on .n { color:var(--or); }
+  .main { display:grid; grid-template-columns: minmax(0,1.45fr) minmax(320px,1fr); gap:22px; align-items:start; }
+  /* pitch */
+  .pitch { position:relative; aspect-ratio: 68/84; width:100%; background:var(--turf); border:2px solid var(--mark); border-radius:12px; overflow:hidden; }
+  .pitch .ln { position:absolute; border:2px solid var(--mark); pointer-events:none; }
+  .ln.half { left:0; right:0; top:50%; border-width:2px 0 0 0; }
+  .ln.circle { width:26%; aspect-ratio:1; left:37%; top:50%; transform:translateY(-50%); border-radius:50%; }
+  .ln.box-t { left:20%; right:20%; top:-2px; height:16%; } .ln.box-b { left:20%; right:20%; bottom:-2px; height:16%; }
+  .ln.six-t { left:36%; right:36%; top:-2px; height:6%; } .ln.six-b { left:36%; right:36%; bottom:-2px; height:6%; }
+  .pos { position:absolute; transform:translate(-50%,-10px); display:flex; flex-direction:column; align-items:center; gap:5px; width:30%; }
+  .pos .lab { font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:13px; letter-spacing:1.5px; color:var(--gr); }
+  .pos .lab b { color:var(--or); }
+  .chips { display:flex; flex-wrap:wrap; justify-content:center; gap:5px; }
+  .chip { cursor:pointer; border:1.5px solid var(--or); background:var(--or); color:var(--bg); border-radius:999px; padding:4px 10px; font-weight:600; font-size:12.5px; white-space:nowrap; line-height:1.2; transition:transform .12s, box-shadow .12s; }
+  .chip small { font-weight:400; opacity:.8; margin-left:4px; }
+  .chip.som { background:transparent; color:var(--w); }
+  .chip.both { background:linear-gradient(90deg,var(--or) 50%,transparent 50%); color:var(--w); text-shadow:0 0 3px #000; }
+  .chip:hover { transform:translateY(-1px); }
+  .chip.sel { box-shadow:0 0 0 2px var(--bg), 0 0 0 4px var(--w); }
+  .pos.dim { opacity:.25; }
+  .legend { display:flex; gap:16px; justify-content:center; color:var(--gr); font-size:13px; margin-top:10px; flex-wrap:wrap; }
+  .dot { display:inline-block; width:11px; height:11px; border-radius:50%; border:1.5px solid var(--or); vertical-align:-1px; margin-right:5px; }
+  .dot.w { background:var(--or); } .dot.b { background:linear-gradient(90deg,var(--or) 50%,transparent 50%); }
+  /* detail */
+  .detail { position:sticky; top:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:20px 22px; }
+  .p { color:var(--or); font-weight:600; font-size:12px; letter-spacing:1px; }
+  .nm { font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:34px; line-height:1.05; margin-top:4px; }
+  .meta { color:var(--lg); font-size:14px; margin-top:4px; }
+  .id { color:var(--gold); font-weight:600; font-size:13px; margin-top:14px; letter-spacing:.3px; }
+  .hook { font-size:16px; margin-top:8px; font-style:italic; }
+  .badges { margin-top:14px; display:flex; gap:6px; flex-wrap:wrap; }
+  .badge { background:var(--or); color:var(--bg); font-weight:700; font-size:11px; letter-spacing:.8px; padding:4px 9px; border-radius:4px; text-transform:uppercase; }
+  .badge.soft { background:transparent; color:var(--or); border:1px solid var(--or); }
+  .btns { display:flex; gap:8px; margin-top:18px; flex-wrap:wrap; }
+  .btn { flex:1; min-width:120px; text-align:center; text-decoration:none; font-weight:700; font-size:14px; padding:11px 12px; border-radius:7px; border:1px solid var(--or); color:var(--or); }
+  .btn.pri { background:var(--or); color:var(--bg); }
+  .btn:hover { filter:brightness(1.1); }
+  .alts { margin-top:16px; padding-top:14px; border-top:1px solid var(--line); }
+  .alts .t { color:var(--gr); font-size:12px; letter-spacing:1px; font-weight:600; margin-bottom:8px; }
+  .hint { color:var(--gr); font-size:12.5px; margin-top:10px; text-align:center; }
+  footer { margin-top:28px; padding-top:16px; border-top:1px solid var(--line); display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+  footer .claim { color:var(--gold); font-weight:700; letter-spacing:1px; }
+  footer .contact { color:var(--gr); font-size:13px; text-align:right; line-height:1.6; }
+  /* mobile: list by line */
+  .list { display:none; }
+  @media (max-width: 900px) {
+    .main { grid-template-columns:1fr; }
+    .pitchwrap { display:none; }
+    .list { display:block; }
+    .grp { margin-bottom:12px; } .grp .lab { font-family:'Barlow Condensed',sans-serif; font-weight:700; letter-spacing:1.5px; color:var(--gr); margin-bottom:6px; }
+    .grp .chips { justify-content:flex-start; }
+    .detail { position:static; }
+    footer .contact { text-align:left; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="logo.png" alt="B360">
+    <div class="head-r">SQUAD BOARD<br><span id="stamp"></span></div>
+  </header>
+  <div class="bar">
+    <p class="intro">Spieler, die wir aktuell platzieren. Namen anklicken für das Profil.</p>
+    <div class="filters" id="filters"></div>
+  </div>
+  <div class="main">
+    <div class="pitchwrap">
+      <div class="pitch" id="pitch">
+        <div class="ln half"></div><div class="ln circle"></div>
+        <div class="ln box-t"></div><div class="ln six-t"></div><div class="ln box-b"></div><div class="ln six-b"></div>
+      </div>
+      <div class="legend"><span><span class="dot w"></span>Winter 2026/27 verfügbar</span><span><span class="dot"></span>Sommer 2027 im Fokus</span><span><span class="dot b"></span>Winter oder Sommer</span></div>
+    </div>
+    <div class="list" id="list"></div>
+    <div class="detail" id="detail"></div>
+  </div>
+  <footer>
+    <div class="claim">EVERY RECOMMENDATION HAS A REASON.</div>
+    <div class="contact">Laurent Burkart, CEO · l.burkart@b360sports.com · +49 1514 1906779<br>Kilian Falk, Director of Football · k.falk@b360sports.com · +49 1523 4184203<br>Sebastian Freis, Head of Scouting · s.freis@b360sports.com · +49 179 5174979</div>
+  </footer>
+</div>
+<script>
+// ===== Pflege: nur diese Liste bearbeiten =====
+const STAMP = 'Stand 02.12.2026';
+const PLAYERS = [
+  // view, slot (ST, LW, CAM, RW, CM, LB, LCB, RCB, RB, GK), name, pos, age, club, identity, hook, badge, links
+  { view:'winter', slot:'ST',  name:'Luis Pick', pos:'ST', age:19, club:'VfL Bochum', id:'ABSCHLUSS · BALLBEHAUPTUNG · STRAFRAUM', hook:'Erste Herrensaison. Schon 8 Tore. Mit 19.', badge:'Winter-Leihe', links:[['DE','Pick_B360_DE.pdf?v=20261202t'],['EN','Pick_B360_EN.pdf?v=20261202t']] },
+  { view:'winter', slot:'ST',  name:'Imad Rondić', pos:'ST', age:27, club:'1. FC Köln', id:'THE COMPLETE REFERENCE STRIKER', hook:'Lead the attack. Then finish it.', badge:'Winter-Leihe', links:[['DE','Rondic_B360_DE.pdf?v=20261202t'],['EN','Rondic_B360_EN.pdf?v=20261202t']] },
+  { view:'winter', slot:'LW',  name:'Marko Brest', pos:'LW', age:24, club:'NK Olimpija Ljubljana', id:'THE MOMENTUM CREATOR', hook:'He keeps attacks alive.', badge:'Winter möglich', links:[['DE','Brest_B360_DE.pdf?v=20261202t'],['EN','Brest_B360_EN.pdf?v=20261202t']] },
+  { view:'winter', slot:'CAM', name:'Moritz Leitner', pos:'CAM', age:19, club:'Wacker Burghausen', id:'WIRKUNG IM LETZTEN DRITTEL', hook:'Kreativität trifft Torgefahr.', badge:'Winter möglich', links:[['PDF','Leitner_B360_DE.pdf?v=20261202t']] },
+  { view:'winter', slot:'CM',  name:'Matias Siltanen', pos:'CM · 8er/6er', age:19, club:'Djurgårdens IF', id:'INTELLIGENZ · MOBILITÄT · PROGRESSION · FÜHRUNG', hook:'Mit 19 schon ein Spieler für die großen Momente.', badge:'Winterwechsel angestrebt', links:[['DE','Siltanen_B360_DE.pdf?v=20261202c'],['EN','Siltanen_B360_EN.pdf?v=20261202c']] },
+  { view:'winter', slot:'CM',  name:'Soufiane Messeguem', pos:'CM · 8er', age:25, club:'Académico de Viseu', id:'DER LINIEN-ACHTER', hook:'Ein Achter, der Räume öffnet und Linien attackiert.', badge:'Ausstiegsklausel Sommer 2027', soft:true, links:[['DE','Messeguem_B360_DE.pdf?v=20261202'],['EN','Messeguem_B360_EN.pdf?v=20261202']] },
+  { view:'winter', slot:'CM',  name:'Ron Schallenberg', pos:'DM · 6er', age:28, club:'FC Schalke 04', id:'DER STABILITÄTSFAKTOR', hook:'Ein Sechser, der Mannschaften im Gleichgewicht hält.', badge:'Ablösefrei Sommer 2027', soft:true, links:[['DE','Schallenberg_B360_DE.pdf?v=20261202'],['EN','Schallenberg_B360_EN.pdf?v=20261202']] },
+  { view:'winter', slot:'LB',  name:'Jošt Urbančič', pos:'LB', age:25, club:'NK Olimpija Ljubljana', id:'THE TWO-WAY ENGINE', hook:'Up and down the left. For 90 minutes.', badge:'Winter möglich', links:[['DE','Urbancic_B360_DE.pdf?v=20261202t'],['EN','Urbancic_B360_EN.pdf?v=20261202t']] },
+  { view:'winter', slot:'LB',  name:'Gian-Luca Itter', pos:'LB / LCB', age:27, club:'Greuther Fürth', id:'COMPOSURE UNDER PRESSURE', hook:'Experience meets intelligent play.', badge:'Winter möglich', links:[['DE','Itter_B360_DE.pdf?v=20261202t'],['EN','Itter_B360_EN.pdf?v=20261202t']] },
+  { view:'winter', slot:'LCB', name:'Tristan Zobel', pos:'LCB', age:23, club:'SC Paderborn 07', id:'LUFTHOHEIT · ZWEIKAMPF · ERPROBT', hook:'Drittliga-erprobt. Bereit für den nächsten Schritt.', badge:'Winter-Leihe', links:[['DE','Zobel_B360_DE.pdf?v=20261202t'],['EN','Zobel_B360_EN.pdf?v=20261202t']] },
+  { view:'winter', slot:'LCB', name:'Christoph Kobald', pos:'CB · beidfüßig', age:29, club:'Karlsruher SC', id:'RAUMKONTROLLE · PROGRESSION · PRESSINGRESISTENZ', hook:'Erfahrung, die Räume kontrolliert. Qualität, die Linien überwindet.', badge:'Ablösefrei Sommer 2027', soft:true, links:[['DE','Kobald_B360_DE.pdf'],['EN','Kobald_B360_EN.pdf']] },
+  { view:'winter', slot:'RCB', name:'Sean Dulic', pos:'CB · beidfüßig', age:21, club:'TSG Hoffenheim', id:'EXPLOSIVITÄT · GEGENPRESSING · UMSCHALTEN', hook:'Dynamik für eine hohe Linie. Bereit für den nächsten Schritt.', badge:'Winter-Leihe', links:[['DE','Dulic_B360_DE.pdf?v=20261202b'],['EN','Dulic_B360_EN.pdf?v=20261202b']] },
+  { view:'winter', slot:'LB', name:'Eetu Turkki', pos:'LV · Linksfuß', age:19, club:'TPS Turku (Leihe von Ilves)', id:'PROGRESSION · PASSQUALITÄT · SPIELBETEILIGUNG', hook:'Progression durch Passqualität. Erstligaerfahrung mit 19.', badge:'Leihe oder Transfer', links:[['DE','Turkki_B360_DE.pdf?v=20261202c'],['EN','Turkki_B360_EN.pdf?v=20261202c']] },
+  { view:'winter', slot:'CAM', name:'Martin Kirilov', pos:'OM · 1,92 m', age:19, club:'HJK Helsinki', id:'TIEFENLÄUFE · PRESSING · STRAFRAUMPRÄSENZ', hook:'Größe. Bewegung. Offensive Intelligenz.', badge:'Winter · Ablöse verhandelbar', links:[['DE','Kirilov_B360_DE.pdf?v=20261202b'],['EN','Kirilov_B360_EN.pdf?v=20261202b']] },
+  { view:'winter', slot:'RW', name:'Marius Söderbäck', pos:'RA · LA · 10', age:22, club:'Kalmar FF', id:'BALLVORTRAG · TIEFENLÄUFE · INTENSITÄT', hook:'Mehr als ein Flügelspieler. Ein Two-Way-Attacker.', badge:'Winter oder Sommer', links:[['DE','Soederbaeck_B360_DE.pdf?v=20261202a'],['EN','Soederbaeck_B360_EN.pdf?v=20261202a']] },
+  { view:'winter', slot:'RCB', name:'Tony Miettinen', pos:'RCB / LCB', age:24, club:'Mjällby AIF', id:'THE POSSESSION WINNER', hook:'Front-foot defending. European experience.', badge:'Winter möglich', links:[['DE','Miettinen_B360_DE.pdf?v=20261202t'],['EN','Miettinen_B360_EN.pdf?v=20261202t']] },
+  { view:'winter', slot:'RCB', name:'Joel da Silva Kiala', pos:'CB', age:22, club:'Alemannia Aachen', id:'THE FRONT-FOOT CENTRE-BACK', hook:'Defends forward. Attacks forward.', badge:'Winter möglich', links:[['DE','Kiala_B360_DE.pdf?v=20261202t'],['EN','Kiala_B360_EN.pdf?v=20261202t']] },
+  { view:'winter', slot:'GK',  name:'Jan Olschowsky', pos:'GK', age:25, club:'Borussia Mönchengladbach', id:'THE BUILD-UP GOALKEEPER', hook:'A goalkeeper who starts your attacks.', badge:'Winter-Leihe', links:[['DE','Olschowsky_B360_DE.pdf?v=20261202t'],['EN','Olschowsky_B360_EN.pdf?v=20261202t']] },
+  { view:'sommer', slot:'CM',  name:'Noah Wosnitza', pos:'DM · 6er', age:17, club:'Hertha BSC U19', id:'PASSSICHERHEIT · BALLEROBERUNG', hook:'Früh etabliert. Sicher am Ball. Stark gegen den Ball.', badge:'Vertrag bis 06/2027', soft:true, links:[['PDF','Wosnitza_B360_DE.pdf?v=20261202t']] },
+  { view:'sommer', slot:'RB',  name:'Moritz Wiezorrek', pos:'RB', age:22, club:'1. FC Nürnberg II', id:'DER TIEFENLÄUFER', hook:'Tempo mit Timing.', badge:'Vertrag bis 06/2027', soft:true, links:[['PDF','Wiezorrek_OnePager.pdf?v=20261202d']] },
+  { view:'sommer', slot:'RB',  name:'Marlon Fries', pos:'RB', age:22, club:'SpVgg Bayreuth', id:'DER CHANCENBRINGER', hook:'Antritt und Auge.', badge:'Vertrag bis 06/2027', soft:true, links:[['PDF','Fries_OnePager.pdf?v=20261202d']] },
+  { view:'sommer', slot:'RB',  name:'Malik Hodroj', pos:'RB', age:22, club:'Borussia Dortmund II', id:'DER FLÜGELVERBINDER', hook:'Verbindet das Spiel über rechts.', badge:'Vertrag bis 06/2027', soft:true, links:[['PDF','Hodroj_OnePager.pdf?v=20261202d']] },
+  { view:'sommer', slot:'LB',  name:'Lance Fiedler', pos:'LB · RB', age:19, club:'TSV 1860 München', id:'LINIENBRECHER · DEFENSIVER ZUGRIFF · TORGEFAHR', hook:'Verteidigt nach vorn. Spielt durch die Linien.', badge:'Sommer 2027 möglich', soft:true, links:[['DE','Fiedler_OnePager.pdf?v=20261202b'],['EN','Fiedler_OnePager_EN.pdf?v=20261202b']] },
+  { view:'sommer', slot:'RW',  name:'Marius Söderbäck', pos:'RA · LA · 10', age:22, club:'Kalmar FF', id:'BALLVORTRAG · TIEFENLÄUFE · INTENSITÄT', hook:'Mehr als ein Flügelspieler. Ein Two-Way-Attacker.', badge:'Winter oder Sommer', links:[['DE','Soederbaeck_B360_DE.pdf?v=20261202a'],['EN','Soederbaeck_B360_EN.pdf?v=20261202a']] },
+  { view:'sommer', slot:'RB',  name:'Max Baumstark', pos:'RB', age:18, club:'Karlsruher SC U19', id:'INTENSIV · GIFTIG · TIEFGANG', hook:'Giftig gegen den Ball. Tiefgang nach vorne.', badge:'Vertrag bis 06/2027', soft:true, links:[['PDF','Baumstark_OnePager.pdf?v=20261202d']] },
+];
+// ==============================================
+// 4-2-3-1, Angriff oben. x/y in % des Spielfelds.
+const POS = { ST:[50,8,'ST'], LW:[17,27,'LA'], CAM:[50,29,'10'], RW:[83,27,'RA'], CM:[50,48,'6 · 8'], LB:[16,59,'LV'], LCB:[37,72,'LIV'], RCB:[63,72,'RIV'], RB:[84,59,'RV'], GK:[50,88,'TW'] };
+const GROUPS = [['Angriff',['ST','LW','CAM','RW']],['Mittelfeld',['CM']],['Abwehr',['LB','LCB','RCB','RB']],['Tor',['GK']]];
+document.getElementById('stamp').textContent = STAMP.toUpperCase();
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// gleiche Spieler aus Winter und Sommer zusammenführen
+const P = [];
+PLAYERS.forEach(p => { const e = P.find(q => q.name === p.name); if (e) { if (!e.views.includes(p.view)) e.views.push(p.view); } else P.push(Object.assign({}, p, { views:[p.view] })); });
+P.forEach((p, i) => p.i = i);
+const kind = p => p.views.length > 1 ? 'both' : (p.views[0] === 'sommer' ? 'som' : 'win');
+let F = 'alle', SEL = null;
+const vis = p => F === 'alle' || p.views.includes(F);
+const last = n => n.split(' ').slice(-1)[0];
+const chip = p => `<button class="chip ${kind(p)}${SEL === p.i ? ' sel' : ''}" onclick="pick(${p.i})" title="${esc(p.name)} · ${esc(p.club)}">${esc(last(p.name))}<small>${p.age}</small></button>`;
+function detail(){
+  const p = P[SEL]; if (!p) { document.getElementById('detail').innerHTML = ''; return; }
+  const when = p.views.length > 1 ? 'Winter oder Sommer' : (p.views[0] === 'winter' ? 'Winter 2026/27' : 'Sommer 2027');
+  const btns = p.links.map(([l,u], k) => `<a class="btn${k === 0 ? ' pri' : ''}" href="${u}" target="_blank" rel="noopener">${l === 'PDF' ? 'Profil öffnen' : (l === 'DE' ? 'Profil Deutsch' : 'Profile English')}</a>`).join('');
+  const alts = P.filter(q => q.slot === p.slot && q.i !== p.i && vis(q));
+  document.getElementById('detail').innerHTML = `<div class="card">
+    <div class="p">${esc(p.pos)} · ${when.toUpperCase()}</div>
+    <div class="nm">${esc(p.name)}</div>
+    <div class="meta">${p.age} Jahre · ${esc(p.club)}</div>
+    <div class="id">${esc(p.id)}</div>
+    <div class="hook">${esc(p.hook)}</div>
+    <div class="badges"><span class="badge${p.soft ? ' soft' : ''}">${esc(p.badge)}</span></div>
+    <div class="btns">${btns}</div>
+    ${alts.length ? `<div class="alts"><div class="t">WEITERE OPTIONEN · ${POS[p.slot][2]}</div><div class="chips" style="justify-content:flex-start">${alts.map(chip).join('')}</div></div>` : ''}
+  </div><div class="hint">Profile als PDF · Daten: SkillCorner, Twelve, Wyscout, Transfermarkt</div>`;
+}
+function render(){
+  document.querySelectorAll('.f').forEach(b => b.classList.toggle('on', b.dataset.v === F));
+  const pitch = document.getElementById('pitch');
+  pitch.querySelectorAll('.pos').forEach(e => e.remove());
+  Object.entries(POS).forEach(([s,[x,y,l]]) => {
+    const ps = P.filter(p => p.slot === s && vis(p));
+    const d = document.createElement('div');
+    d.className = 'pos' + (ps.length ? '' : ' dim'); d.style.left = x + '%'; d.style.top = y + '%';
+    d.innerHTML = `<div class="lab">${l}${ps.length ? ' · <b>' + ps.length + '</b>' : ''}</div><div class="chips">${ps.map(chip).join('')}</div>`;
+    pitch.appendChild(d);
+  });
+  document.getElementById('list').innerHTML = GROUPS.map(([g, ss]) => {
+    const ps = P.filter(p => ss.includes(p.slot) && vis(p));
+    return ps.length ? `<div class="grp"><div class="lab">${g.toUpperCase()} · ${ps.length}</div><div class="chips">${ps.map(chip).join('')}</div></div>` : '';
+  }).join('');
+  detail();
+}
+function pick(i){ SEL = i; render(); if (window.innerWidth <= 900) document.getElementById('detail').scrollIntoView({ behavior:'smooth', block:'start' }); }
+const FIL = [['alle','ALLE'],['winter','WINTER 2026/27'],['sommer','SOMMER 2027']];
+document.getElementById('filters').innerHTML = FIL.map(([k,l]) => `<button class="f" data-v="${k}">${l}<span class="n">${P.filter(p => k === 'alle' || p.views.includes(k)).length}</span></button>`).join('');
+document.querySelectorAll('.f').forEach(b => b.onclick = () => { F = b.dataset.v; if (SEL !== null && !vis(P[SEL])) SEL = P.findIndex(vis); render(); });
+const h = location.hash.slice(1); if (['winter','sommer'].includes(h)) F = h;
+SEL = P.findIndex(vis);
+render();
+</script>
+</body>
+</html>
