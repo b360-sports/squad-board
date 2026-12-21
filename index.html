@@ -105,9 +105,10 @@
 </div>
 <script>
 // ===== Pflege: nur diese Liste bearbeiten =====
-const STAMP = 'Stand 15.12.2026';
+const STAMP = 'Stand 21.12.2026';
 const PLAYERS = [
   // view, slot (ST, LW, CAM, RW, CM, LB, LCB, RCB, RB, GK), name, pos, age, club, identity, hook, badge, links
+  { view:'top', slot:'ST',  name:'Ryan Naderi', pos:'ST', age:23, club:'Glasgow Rangers', id:'TORGEFAHR · KOPFBALL · PRESSING', hook:'Der moderne Neuner. Gebaut für die entscheidenden Momente.', badge:'Top-Profil · A-Nationalspieler', links:[['DE','Naderi_B360_DE.pdf?v=20261221a'],['EN','Naderi_B360_EN.pdf?v=20261221a']] },
   { view:'winter', slot:'ST',  name:'Luis Pick', pos:'ST', age:19, club:'VfL Bochum', id:'ABSCHLUSS · BALLBEHAUPTUNG · STRAFRAUM', hook:'Erste Herrensaison. Schon 8 Tore. Mit 19.', badge:'Winter-Leihe', links:[['DE','Pick_B360_DE.pdf?v=20261202t'],['EN','Pick_B360_EN.pdf?v=20261202t']] },
   { view:'winter', slot:'ST',  name:'Imad Rondić', pos:'ST', age:27, club:'1. FC Köln', id:'THE COMPLETE REFERENCE STRIKER', hook:'Lead the attack. Then finish it.', badge:'Winter-Leihe', links:[['DE','Rondic_B360_DE.pdf?v=20261202t'],['EN','Rondic_B360_EN.pdf?v=20261202t']] },
   { view:'winter', slot:'LW',  name:'Marko Brest', pos:'LW', age:24, club:'NK Olimpija Ljubljana', id:'THE MOMENTUM CREATOR', hook:'He keeps attacks alive.', badge:'Winter möglich', links:[['DE','Brest_B360_DE.pdf?v=20261202t'],['EN','Brest_B360_EN.pdf?v=20261202t']] },
@@ -151,14 +152,14 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 const P = [];
 PLAYERS.forEach(p => { const e = P.find(q => q.name === p.name); if (e) { if (!e.views.includes(p.view)) e.views.push(p.view); } else P.push(Object.assign({}, p, { views:[p.view] })); });
 P.forEach((p, i) => p.i = i);
-const kind = p => p.views.length > 1 ? 'both' : (p.views[0] === 'sommer' ? 'som' : 'win');
+const kind = p => (p.views.length > 1 || p.views.includes('top')) ? 'both' : (p.views[0] === 'sommer' ? 'som' : 'win');
 let F = 'alle', SEL = null;
 const vis = p => F === 'alle' || p.views.includes(F);
 const last = n => n.split(' ').slice(-1)[0];
 const chip = p => `<button class="chip ${kind(p)}${SEL === p.i ? ' sel' : ''}" onclick="pick(${p.i})" title="${esc(p.name)} · ${esc(p.club)}">${esc(last(p.name))}<small>${p.age}</small></button>`;
 function detail(){
   const p = P[SEL]; if (!p) { document.getElementById('detail').innerHTML = ''; return; }
-  const when = p.views.length > 1 ? 'Winter oder Sommer' : (p.views[0] === 'winter' ? 'Winter 2026/27' : 'Sommer 2027');
+  const when = p.views.includes('top') ? 'Top-Profil' : p.views.length > 1 ? 'Winter oder Sommer' : (p.views[0] === 'winter' ? 'Winter 2026/27' : 'Sommer 2027');
   const btns = p.links.map(([l,u], k) => `<a class="btn${k === 0 ? ' pri' : ''}" href="${u}" target="_blank" rel="noopener">${l === 'PDF' ? 'Profil öffnen' : (l === 'DE' ? 'Profil Deutsch' : 'Profile English')}</a>`).join('');
   const alts = P.filter(q => q.slot === p.slot && q.i !== p.i && vis(q));
   document.getElementById('detail').innerHTML = `<div class="card">
